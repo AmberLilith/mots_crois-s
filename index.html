@@ -114,7 +114,6 @@ function onInput(e){
  const input=e.currentTarget,n=Number(input.dataset.number),letter=normalize(input.value).slice(-1);
  input.value=letter;
  if(!letter){delete guesses[n];refreshCells();updateStats();return}
- if(reverse[n]!==letter){showToast("Essa letra não corresponde ao número "+n+".");input.value=guesses[n]||"";return}
  const used=Object.entries(guesses).find(([key,value])=>value===letter&&Number(key)!==n);
  if(used){showToast("Essa letra já está associada ao número "+used[0]+".");input.value=guesses[n]||"";return}
  guesses[n]=letter;refreshCells();updateStats();checkWin();
