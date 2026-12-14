@@ -18,7 +18,7 @@ main{max-width:1120px;margin:0 auto;padding:12px 28px 50px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.panel h3{font-size:16px;margin:0;letter-spacing:-.3px}.subtle{font-size:11px;color:var(--muted)}
 .word-list{display:grid;gap:17px}.word-row{display:grid;grid-template-columns:minmax(115px,1fr) auto;gap:14px;align-items:center;padding-bottom:15px;border-bottom:1px solid #eef0f4}.word-row:last-child{border:0;padding-bottom:0}.clue{font-size:13px;line-height:1.45;font-weight:600}.clue small{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-bottom:3px}
-.cells{display:flex;gap:4px;flex-wrap:nowrap}.cell-wrap{width:29px;flex:0 0 29px;text-align:center}.cell{width:29px;height:34px;border:1px solid #d8dce6;border-radius:7px;background:#fafbfe;text-align:center;font:700 16px inherit;text-transform:uppercase;color:var(--ink);outline:none;padding:0}.cell:focus{border-color:var(--accent);box-shadow:0 0 0 3px #5b5ce21c;background:white}.cell.filled{background:var(--accent-soft);border-color:#d6d6ff;color:#3435a8}.cell-num{display:block;font-size:9px;color:#9098a8;margin-top:4px;font-variant-numeric:tabular-nums}.cell-wrap.space{width:9px;flex-basis:9px}.cell-wrap.space .cell{visibility:hidden}
+.cells{display:flex;gap:4px;flex-wrap:nowrap}.cell-wrap{width:29px;flex:0 0 29px;text-align:center}.cell{width:29px;height:34px;border:1px solid #d8dce6;border-radius:7px;background:#fafbfe;text-align:center;font:700 16px inherit;text-transform:uppercase;color:var(--ink);outline:none;padding:0}.cell:focus{border-color:var(--accent);box-shadow:0 0 0 3px #5b5ce21c;background:white}.cell.filled{background:var(--accent-soft);border-color:#d6d6ff;color:#3435a8}.cell.wrong{background:#fff0f0!important;border-color:#dc3545!important;color:#b42318!important;box-shadow:0 0 0 2px #dc354533}.cell-num{display:block;font-size:9px;color:#9098a8;margin-top:4px;font-variant-numeric:tabular-nums}.cell-wrap.space{width:9px;flex-basis:9px}.cell-wrap.space .cell{visibility:hidden}
 .quote-panel{margin-top:18px}.quote-box{background:#f8f8ff;border:1px solid #e8e8ff;border-radius:14px;padding:17px}.quote-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);font-weight:800;margin-bottom:14px}.quote-cells{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0}.quote-word{display:inline-flex;flex:0 0 auto;flex-wrap:nowrap;gap:5px;white-space:nowrap;margin:0 13px 10px 0}.quote-word .cell-wrap{width:30px;flex:0 0 30px}.quote-word .cell{width:30px;height:37px;background:white}.quote-word .cell.filled{background:var(--accent-soft)}.quote-word .cell-num{font-size:9px}
 .quote-author{font-size:11px;color:var(--muted);margin-top:13px}
 .side-note{margin-top:15px;color:var(--muted);font-size:11px;line-height:1.6}
@@ -58,13 +58,13 @@ footer{max-width:1120px;margin:0 auto;padding:0 28px 28px;color:#9aa1ae;font-siz
 <div class="toast" id="toast" role="status"></div>
 <script src="puzzles.js"></script>
 <script>
-let round=0, puzzle, mapping={}, reverse={}, guesses={}, completed=false, toastTimer, remainingPuzzles=[];
+let round=0, puzzle, mapping={}, reverse={}, guesses={}, wrongEntries={}, completed=false, toastTimer, remainingPuzzles=[];
 const normalize=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function startGame(){
  if(!remainingPuzzles.length)remainingPuzzles=[...PUZZLES];
  shuffle(remainingPuzzles);
- puzzle=remainingPuzzles.pop();round++;mapping={};reverse={};guesses={};completed=false;
+ puzzle=remainingPuzzles.pop();round++;mapping={};reverse={};guesses={};wrongEntries={};completed=false;
  const chars=new Set([...puzzle.words.map(w=>normalize(w[1])).join(""),normalize(puzzle.quote)].join(""));
  const letters=shuffle([...chars]);letters.forEach((ch,i)=>{mapping[ch]=i+1;reverse[i+1]=ch});
  document.getElementById("round-label").textContent="PARTIDA "+String(round).padStart(2,"0");
@@ -72,8 +72,8 @@ function startGame(){
 }
 function makeCell(ch,area,index){
  if(!normalize(ch))return '<span class="cell-wrap space" aria-hidden="true"><input class="cell" tabindex="-1" disabled></span>';
- ch=normalize(ch); const n=mapping[ch], val=guesses[n]||"";
- return '<label class="cell-wrap"><input class="cell '+(val?'filled':'')+'" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Letra número '+n+'" data-number="'+n+'" data-area="'+area+'" data-index="'+index+'" value="'+val+'" '+(completed?'disabled':'')+'><span class="cell-num">'+n+'</span></label>';
+ ch=normalize(ch); const n=mapping[ch], correct=guesses[n]===reverse[n], key=area+"-"+index, val=correct?guesses[n]:(wrongEntries[key]||"");
+ return '<label class="cell-wrap"><input class="cell '+(correct?'filled':(val?'wrong':''))+'" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Letra número '+n+'" data-number="'+n+'" data-area="'+area+'" data-index="'+index+'" value="'+val+'" '+(correct||completed?'disabled':'')+'><span class="cell-num">'+n+'</span></label>';
 }
 function render(){
  const list=document.getElementById("word-list");
@@ -82,20 +82,21 @@ function render(){
  document.querySelectorAll(".cell:not(:disabled)").forEach(el=>el.addEventListener("input",onInput));
 }
 function onInput(e){
- const input=e.currentTarget,n=Number(input.dataset.number),letter=normalize(input.value).slice(-1);
- input.value=letter;
- if(!letter){delete guesses[n];refreshCells();updateStats();return}
- const used=Object.entries(guesses).find(([key,value])=>value===letter&&Number(key)!==n);
- if(used){const associatedNumber=mapping[letter]??Number(used[0]);showToast("A letra "+letter+" já está associada ao número "+associatedNumber+".");input.value=guesses[n]||"";return}
- guesses[n]=letter;refreshCells();updateStats();checkWin();
+ const input=e.currentTarget,n=Number(input.dataset.number),letter=normalize(input.value).slice(-1),key=input.dataset.area+"-"+input.dataset.index;
+ if(guesses[n]===reverse[n]){refreshCells();return}
+ if(!letter){delete wrongEntries[key];refreshCells();updateStats();return}
+ if(letter!==reverse[n]){wrongEntries[key]=letter;refreshCells();showToast("Letra incorreta. Tente novamente.");return}
+ guesses[n]=letter;
+ Object.keys(wrongEntries).forEach(k=>{const [area,index]=k.split("-");const el=document.querySelector('.cell[data-area="'+area+'"][data-index="'+index+'"]');if(el&&Number(el.dataset.number)===n)delete wrongEntries[k]});
+ refreshCells();updateStats();checkWin();
  if(!completed){
   const next=[...document.querySelectorAll('.cell[data-area="'+input.dataset.area+'"]')]
-   .filter(el=>Number(el.dataset.index)>Number(input.dataset.index)&&!el.value)
+   .filter(el=>Number(el.dataset.index)>Number(input.dataset.index)&&!el.disabled&&!el.value)
    .sort((a,b)=>Number(a.dataset.index)-Number(b.dataset.index))[0];
   if(next)next.focus();
  }
 }
-function refreshCells(){document.querySelectorAll(".cell[data-number]").forEach(el=>{const val=guesses[Number(el.dataset.number)]||"";el.value=val;el.classList.toggle("filled",!!val)})}
+function refreshCells(){document.querySelectorAll(".cell[data-number]").forEach(el=>{const n=Number(el.dataset.number),key=el.dataset.area+"-"+el.dataset.index,correct=guesses[n]===reverse[n],wrong=!correct&&!!wrongEntries[key];el.value=correct?guesses[n]:(wrongEntries[key]||"");el.classList.toggle("filled",correct);el.classList.toggle("wrong",wrong);el.disabled=correct||completed})}
 function updateStats(){
  const total=puzzle.words.length, solved=puzzle.words.filter(w=>[...normalize(w[1])].every(ch=>guesses[mapping[ch]]===ch)).length;
  const all=[...new Set([...puzzle.words.map(w=>normalize(w[1])).join(""),normalize(puzzle.quote)].join(""))];
@@ -112,7 +113,8 @@ function checkWin(){
  if(wordsDone&&quoteDone&&!completed){completed=true;document.querySelectorAll(".cell").forEach(el=>el.disabled=true);document.getElementById("status").textContent="Todas as respostas corretas!";setTimeout(()=>document.getElementById("win-modal").classList.add("show"),250)}
 }
 function showToast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2200)}
-document.getElementById("clear-btn").addEventListener("click",()=>{if(completed)return;guesses={};refreshCells();updateStats()});
+document.getElementById("clear-btn").textContent="Limpar erros";
+document.getElementById("clear-btn").addEventListener("click",()=>{if(completed)return;wrongEntries={};refreshCells();updateStats()});
 document.getElementById("next-btn").addEventListener("click",startGame);
 startGame();
 </script>
