@@ -50,10 +50,10 @@ main{width:100%;max-width:1120px;margin:0 auto;padding:8px 14px 32px}
 .cell-wrap.space{width:10px;flex-basis:10px}
 .cell-wrap.space .cell{visibility:hidden}
 .quote-panel{margin-top:0}
-.quote-box{background:#f8f8ff;border:1px solid #e8e8ff;border-radius:13px;padding:14px}
+.quote-box{background:#f8f8ff;border:1px solid #e8e8ff;border-radius:13px;padding:14px;min-width:0;width:100%;max-width:100%;overflow:hidden}
 .quote-label{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--accent);font-weight:800;margin-bottom:13px}
-.quote-cells{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0;min-width:0}
-.quote-word{display:inline-flex;flex:0 0 auto;flex-wrap:nowrap;gap:4px;white-space:nowrap;margin:0 10px 10px 0}
+.quote-cells{display:flex;flex-flow:row wrap;align-items:flex-start;align-content:flex-start;gap:0;width:100%;max-width:100%;min-width:0;overflow:visible}
+.quote-word{display:flex;flex:0 1 auto;flex-wrap:wrap;align-items:flex-start;gap:4px;width:max-content;max-width:100%;min-width:0;white-space:normal;margin:0 10px 10px 0}
 .quote-word .cell-wrap{width:30px;flex:0 0 30px}
 .quote-word .cell{width:30px;height:37px;background:#fff;font-size:16px}
 .quote-word .cell-num{font-size:9px}
