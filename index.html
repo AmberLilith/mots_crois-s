@@ -56,44 +56,15 @@ footer{max-width:1120px;margin:0 auto;padding:0 28px 28px;color:#9aa1ae;font-siz
 <footer>Entre Letras · Um novo código numérico é criado a cada partida.</footer>
 <div class="overlay" id="win-modal" role="dialog" aria-modal="true" aria-labelledby="win-title"><div class="modal"><div class="modal-icon">✓</div><h2 id="win-title">Desafio concluído!</h2><p>Você descobriu todas as palavras e a frase. Uma nova combinação de números está pronta para o próximo desafio.</p><button class="primary" id="next-btn" type="button">Iniciar nova partida</button></div></div>
 <div class="toast" id="toast" role="status"></div>
+<script src="puzzles.js"></script>
 <script>
-const PUZZLES = [
- {words:[
-  ["Grande estrela que ilumina a Terra","SOL"],
-  ["Sentimento de afeição profunda","AMOR"],
-  ["Lugar onde livros são organizados para consulta","BIBLIOTECA"],
-  ["Instrumento usado para medir a temperatura","TERMOMETRO"],
-  ["Animal doméstico conhecido pela lealdade","CACHORRO"],
-  ["Período de 24 horas","DIA"],
-  ["Objeto usado para abrir uma fechadura","CHAVE"],
-  ["O contrário de silêncio","BARULHO"]
- ],quote:"A PRESSA É INIMIGA DA PERFEIÇÃO"},
- {words:[
-  ["Astro que aparece à noite e reflete a luz do Sol","LUA"],
-  ["Ato de adquirir conhecimento","APRENDER"],
-  ["Lugar onde passageiros embarcam em aviões","AEROPORTO"],
-  ["Pessoa que escreve livros","ESCRITOR"],
-  ["Vegetal geralmente usado em saladas","ALFACE"],
-  ["O primeiro mês do ano","JANEIRO"],
-  ["Objeto usado para proteger da chuva","GUARDA CHUVA"],
-  ["Sensação oposta ao medo","CORAGEM"]
- ],quote:"AGUA MOLE EM PEDRA DURA TANTO BATE ATE QUE FURA"},
- {words:[
-  ["Parte do corpo usada para ouvir","ORELHA"],
-  ["Profissional que cuida dos dentes","DENTISTA"],
-  ["Lugar com areia e mar","PRAIA"],
-  ["Veículo de duas rodas movido a pedal","BICICLETA"],
-  ["Ato de preparar alimentos","COZINHAR"],
-  ["Animal que produz mel","ABELHA"],
-  ["Objeto que mostra as horas","RELOGIO"],
-  ["Sentimento de satisfação e alegria","FELICIDADE"]
- ],quote:"QUEM ESPERA SEMPRE ALCANCA"}
-];
-let round=0, puzzle, mapping={}, reverse={}, guesses={}, completed=false, toastTimer;
+let round=0, puzzle, mapping={}, reverse={}, guesses={}, completed=false, toastTimer, remainingPuzzles=[];
 const normalize=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function startGame(){
- puzzle=PUZZLES[round%PUZZLES.length];round++;mapping={};reverse={};guesses={};completed=false;
+ if(!remainingPuzzles.length)remainingPuzzles=[...PUZZLES];
+ shuffle(remainingPuzzles);
+ puzzle=remainingPuzzles.pop();round++;mapping={};reverse={};guesses={};completed=false;
  const chars=new Set([...puzzle.words.map(w=>normalize(w[1])).join(""),normalize(puzzle.quote)].join(""));
  const letters=shuffle([...chars]);letters.forEach((ch,i)=>{mapping[ch]=i+1;reverse[i+1]=ch});
  document.getElementById("round-label").textContent="PARTIDA "+String(round).padStart(2,"0");
