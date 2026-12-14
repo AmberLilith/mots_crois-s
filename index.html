@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f6f8">
+<title>Entre Letras | Jogo de palavras</title>
+<style>
+:root{color-scheme:light;--ink:#202532;--muted:#727b8b;--line:#e3e7ee;--paper:#fff;--bg:#f4f6fa;--accent:#5b5ce2;--accent-soft:#eeefff;--good:#16845b;--shadow:0 12px 35px #26324a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{max-width:1120px;margin:auto;padding:30px 28px 18px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:14px;background:var(--accent);color:white;display:grid;place-items:center;font-size:22px;font-weight:800}.brand h1{font-size:20px;margin:0;letter-spacing:-.5px}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.header-meta{font-size:13px;color:var(--muted)}
+main{max-width:1120px;margin:0 auto;padding:12px 28px 50px}
+.intro{margin:8px 0 24px}.eyebrow{text-transform:uppercase;letter-spacing:1.6px;color:var(--accent);font-size:10px;font-weight:800}.intro h2{font-size:clamp(25px,4vw,34px);letter-spacing:-1.1px;margin:7px 0}.intro p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;color:var(--muted)}.stat strong{color:var(--ink);font-size:14px;margin-right:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(330px,.88fr);gap:18px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.panel h3{font-size:16px;margin:0;letter-spacing:-.3px}.subtle{font-size:11px;color:var(--muted)}
+.word-list{display:grid;gap:17px}.word-row{display:grid;grid-template-columns:minmax(115px,1fr) auto;gap:14px;align-items:center;padding-bottom:15px;border-bottom:1px solid #eef0f4}.word-row:last-child{border:0;padding-bottom:0}.clue{font-size:13px;line-height:1.45;font-weight:600}.clue small{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-bottom:3px}
+.cells{display:flex;gap:4px;flex-wrap:nowrap}.cell-wrap{width:29px;flex:0 0 29px;text-align:center}.cell{width:29px;height:34px;border:1px solid #d8dce6;border-radius:7px;background:#fafbfe;text-align:center;font:700 16px inherit;text-transform:uppercase;color:var(--ink);outline:none;padding:0}.cell:focus{border-color:var(--accent);box-shadow:0 0 0 3px #5b5ce21c;background:white}.cell.filled{background:var(--accent-soft);border-color:#d6d6ff;color:#3435a8}.cell-num{display:block;font-size:9px;color:#9098a8;margin-top:4px;font-variant-numeric:tabular-nums}.cell-wrap.space{width:9px;flex-basis:9px}.cell-wrap.space .cell{visibility:hidden}
+.quote-panel{margin-top:18px}.quote-box{background:#f8f8ff;border:1px solid #e8e8ff;border-radius:14px;padding:17px}.quote-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);font-weight:800;margin-bottom:14px}.quote-cells{display:flex;gap:5px;flex-wrap:wrap;align-items:flex-start}.quote-cells .cell-wrap{width:30px;flex-basis:30px;margin-bottom:5px}.quote-cells .cell{width:30px;height:37px;background:white}.quote-cells .cell.filled{background:var(--accent-soft)}.quote-cells .cell-num{font-size:9px}
+.quote-author{font-size:11px;color:var(--muted);margin-top:13px}
+.side-note{margin-top:15px;color:var(--muted);font-size:11px;line-height:1.6}
+.actions{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:18px}.progress{font-size:12px;color:var(--muted)}button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:12px;cursor:pointer;transition:.15s}button:focus-visible{outline:3px solid #5b5ce255;outline-offset:2px}.primary{background:var(--accent);color:white}.primary:hover{background:#494acb;transform:translateY(-1px)}.secondary{background:#f0f1f5;color:#42495a}.secondary:hover{background:#e6e8ef}
+footer{max-width:1120px;margin:0 auto;padding:0 28px 28px;color:#9aa1ae;font-size:10px}
+.overlay{position:fixed;inset:0;background:#171c2c80;display:none;place-items:center;padding:20px;z-index:5}.overlay.show{display:grid}.modal{width:min(420px,100%);background:white;border-radius:20px;padding:28px;text-align:center;box-shadow:0 25px 80px #0003}.modal-icon{width:54px;height:54px;border-radius:17px;background:#e9f8f1;color:var(--good);display:grid;place-items:center;font-size:26px;margin:0 auto 14px}.modal h2{font-size:22px;margin:0 0 8px}.modal p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 20px}.modal button{width:100%}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#222839;color:#fff;padding:10px 15px;border-radius:10px;font-size:12px;transition:.2s;pointer-events:none;z-index:8}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){header{padding:22px 18px 12px}main{padding:8px 18px 35px}.layout{grid-template-columns:1fr}.panel{padding:18px}.word-row{grid-template-columns:minmax(105px,1fr) auto}.cell-wrap{width:26px;flex-basis:26px}.cell{width:26px;height:32px}.quote-cells .cell-wrap{width:27px;flex-basis:27px}.quote-cells .cell{width:27px;height:34px}}
+@media(max-width:430px){header{align-items:flex-start}.header-meta{font-size:10px;text-align:right}.brand h1{font-size:18px}.panel{padding:15px;border-radius:15px}.word-row{grid-template-columns:1fr;gap:9px}.cells{flex-wrap:wrap}.cell-wrap{width:28px;flex-basis:28px}.cell{width:28px}.quote-cells{gap:4px}.quote-cells .cell-wrap{width:26px;flex-basis:26px}.quote-cells .cell{width:26px}.actions{align-items:flex-start}.actions button{padding:10px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="brand-mark">?</div><div><h1>Entre Letras</h1><p>Um jogo de palavras e associações</p></div></div>
+  <div class="header-meta" id="round-label">PARTIDA 01</div>
+</header>
+<main>
+  <section class="intro"><div class="eyebrow">Desafio de hoje</div><h2>Descubra as palavras.</h2><p>Resolva as definições e desvende a frase. Cada número representa sempre a mesma letra em todo o jogo.</p></section>
+  <div class="stats"><div class="stat"><strong id="word-count">0/8</strong> palavras descobertas</div><div class="stat"><strong id="letter-count">0</strong> letras reveladas</div><div class="stat"><strong id="progress-percent">0%</strong> concluído</div></div>
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><h3>Palavras</h3><span class="subtle">Digite uma letra por campo</span></div>
+      <div class="word-list" id="word-list"></div>
+    </section>
+    <section>
+      <div class="panel">
+        <div class="panel-head"><h3>Frase misteriosa</h3><span class="subtle">Provérbio</span></div>
+        <div class="quote-box"><div class="quote-label">Complete a frase</div><div class="quote-cells" id="quote-cells"></div><div class="quote-author">Uma expressão popular da língua portuguesa.</div></div>
+        <p class="side-note">Dica: quando você acerta uma letra, todos os campos com o mesmo número são preenchidos automaticamente. Use essa relação para descobrir o restante.</p>
+      </div>
+      <div class="actions"><span class="progress" id="status">A partida está em andamento.</span><button class="secondary" id="clear-btn" type="button">Limpar letras</button></div>
+    </section>
+  </div>
+</main>
+<footer>Entre Letras · Um novo código numérico é criado a cada partida.</footer>
+<div class="overlay" id="win-modal" role="dialog" aria-modal="true" aria-labelledby="win-title"><div class="modal"><div class="modal-icon">✓</div><h2 id="win-title">Desafio concluído!</h2><p>Você descobriu todas as palavras e a frase. Uma nova combinação de números está pronta para o próximo desafio.</p><button class="primary" id="next-btn" type="button">Iniciar nova partida</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const PUZZLES = [
+ {words:[
+  ["Grande estrela que ilumina a Terra","SOL"],
+  ["Sentimento de afeição profunda","AMOR"],
+  ["Lugar onde livros são organizados para consulta","BIBLIOTECA"],
+  ["Instrumento usado para medir a temperatura","TERMOMETRO"],
+  ["Animal doméstico conhecido pela lealdade","CACHORRO"],
+  ["Período de 24 horas","DIA"],
+  ["Objeto usado para abrir uma fechadura","CHAVE"],
+  ["O contrário de silêncio","BARULHO"]
+ ],quote:"A PRESSA É INIMIGA DA PERFEIÇÃO"},
+ {words:[
+  ["Astro que aparece à noite e reflete a luz do Sol","LUA"],
+  ["Ato de adquirir conhecimento","APRENDER"],
+  ["Lugar onde passageiros embarcam em aviões","AEROPORTO"],
+  ["Pessoa que escreve livros","ESCRITOR"],
+  ["Vegetal geralmente usado em saladas","ALFACE"],
+  ["O primeiro mês do ano","JANEIRO"],
+  ["Objeto usado para proteger da chuva","GUARDA CHUVA"],
+  ["Sensação oposta ao medo","CORAGEM"]
+ ],quote:"AGUA MOLE EM PEDRA DURA TANTO BATE ATE QUE FURA"},
+ {words:[
+  ["Parte do corpo usada para ouvir","ORELHA"],
+  ["Profissional que cuida dos dentes","DENTISTA"],
+  ["Lugar com areia e mar","PRAIA"],
+  ["Veículo de duas rodas movido a pedal","BICICLETA"],
+  ["Ato de preparar alimentos","COZINHAR"],
+  ["Animal que produz mel","ABELHA"],
+  ["Objeto que mostra as horas","RELOGIO"],
+  ["Sentimento de satisfação e alegria","FELICIDADE"]
+ ],quote:"QUEM ESPERA SEMPRE ALCANCA"}
+];
+let round=0, puzzle, mapping={}, reverse={}, guesses={}, completed=false, toastTimer;
+const normalize=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startGame(){
+ puzzle=PUZZLES[round%PUZZLES.length];round++;mapping={};reverse={};guesses={};completed=false;
+ const chars=new Set([...puzzle.words.map(w=>normalize(w[1])).join(""),normalize(puzzle.quote)].join(""));
+ const letters=shuffle([...chars]);letters.forEach((ch,i)=>{mapping[ch]=i+1;reverse[i+1]=ch});
+ document.getElementById("round-label").textContent="PARTIDA "+String(round).padStart(2,"0");
+ render();updateStats();document.getElementById("win-modal").classList.remove("show");
+}
+function makeCell(ch,area,index){
+ if(ch===" ")return '<span class="cell-wrap space" aria-hidden="true"><input class="cell" tabindex="-1" disabled></span>';
+ const n=mapping[ch], val=guesses[n]||"";
+ return '<label class="cell-wrap"><input class="cell '+(val?'filled':'')+'" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Letra número '+n+'" data-number="'+n+'" data-area="'+area+'" data-index="'+index+'" value="'+val+'" '+(completed?'disabled':'')+'><span class="cell-num">'+n+'</span></label>';
+}
+function render(){
+ const list=document.getElementById("word-list");
+ list.innerHTML=puzzle.words.map((w,i)=>'<div class="word-row"><div class="clue"><small>DEFINIÇÃO '+String(i+1).padStart(2,"0")+'</small>'+w[0]+'</div><div class="cells">'+[...normalize(w[1])].map((ch,j)=>makeCell(ch,"word-"+i,j)).join("")+'</div></div>').join("");
+ document.getElementById("quote-cells").innerHTML=[...normalize(puzzle.quote)].map((ch,j)=>makeCell(ch,"quote",j)).join("");
+ document.querySelectorAll(".cell:not(:disabled)").forEach(el=>el.addEventListener("input",onInput));
+}
+function onInput(e){
+ const input=e.currentTarget,n=Number(input.dataset.number),letter=normalize(input.value).slice(-1);
+ input.value=letter;
+ if(!letter){delete guesses[n];refreshCells();updateStats();return}
+ if(reverse[n]!==letter){showToast("Essa letra não corresponde ao número "+n+".");input.value=guesses[n]||"";return}
+ const used=Object.entries(guesses).find(([key,value])=>value===letter&&Number(key)!==n);
+ if(used){showToast("Essa letra já está associada ao número "+used[0]+".");input.value=guesses[n]||"";return}
+ guesses[n]=letter;refreshCells();updateStats();checkWin();
+}
+function refreshCells(){document.querySelectorAll(".cell[data-number]").forEach(el=>{const val=guesses[Number(el.dataset.number)]||"";el.value=val;el.classList.toggle("filled",!!val)})}
+function updateStats(){
+ const total=puzzle.words.length, solved=puzzle.words.filter(w=>[...normalize(w[1])].every(ch=>guesses[mapping[ch]]===ch)).length;
+ const all=[...new Set([...puzzle.words.map(w=>normalize(w[1])).join(""),normalize(puzzle.quote)].join(""))];
+ const revealed=all.filter(ch=>guesses[mapping[ch]]===ch).length;
+ const pct=Math.round(revealed/all.length*100);
+ document.getElementById("word-count").textContent=solved+"/"+total;
+ document.getElementById("letter-count").textContent=revealed+"/"+all.length;
+ document.getElementById("progress-percent").textContent=pct+"%";
+ document.getElementById("status").textContent=solved===total?"Quase lá! Falta conferir a frase.":"Continue associando os números às letras.";
+}
+function checkWin(){
+ const wordsDone=puzzle.words.every(w=>[...normalize(w[1])].every(ch=>guesses[mapping[ch]]===ch));
+ const quoteDone=[...normalize(puzzle.quote)].every(ch=>guesses[mapping[ch]]===ch);
+ if(wordsDone&&quoteDone&&!completed){completed=true;document.querySelectorAll(".cell").forEach(el=>el.disabled=true);document.getElementById("status").textContent="Todas as respostas corretas!";setTimeout(()=>document.getElementById("win-modal").classList.add("show"),250)}
+}
+function showToast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2200)}
+document.getElementById("clear-btn").addEventListener("click",()=>{if(completed)return;guesses={};refreshCells();updateStats()});
+document.getElementById("next-btn").addEventListener("click",startGame);
+startGame();
+</script>
+</body>
+</html>
