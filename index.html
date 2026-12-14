@@ -100,14 +100,14 @@ function startGame(){
  render();updateStats();document.getElementById("win-modal").classList.remove("show");
 }
 function makeCell(ch,area,index){
- if(ch===" ")return '<span class="cell-wrap space" aria-hidden="true"><input class="cell" tabindex="-1" disabled></span>';
- const n=mapping[ch], val=guesses[n]||"";
+ if(!normalize(ch))return '<span class="cell-wrap space" aria-hidden="true"><input class="cell" tabindex="-1" disabled></span>';
+ ch=normalize(ch); const n=mapping[ch], val=guesses[n]||"";
  return '<label class="cell-wrap"><input class="cell '+(val?'filled':'')+'" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Letra número '+n+'" data-number="'+n+'" data-area="'+area+'" data-index="'+index+'" value="'+val+'" '+(completed?'disabled':'')+'><span class="cell-num">'+n+'</span></label>';
 }
 function render(){
  const list=document.getElementById("word-list");
  list.innerHTML=puzzle.words.map((w,i)=>'<div class="word-row"><div class="clue"><small>DEFINIÇÃO '+String(i+1).padStart(2,"0")+'</small>'+w[0]+'</div><div class="cells">'+[...normalize(w[1])].map((ch,j)=>makeCell(ch,"word-"+i,j)).join("")+'</div></div>').join("");
- document.getElementById("quote-cells").innerHTML=[...normalize(puzzle.quote)].map((ch,j)=>makeCell(ch,"quote",j)).join("");
+ document.getElementById("quote-cells").innerHTML=[...puzzle.quote.toUpperCase()].map((ch,j)=>makeCell(ch,"quote",j)).join("");
  document.querySelectorAll(".cell:not(:disabled)").forEach(el=>el.addEventListener("input",onInput));
 }
 function onInput(e){
